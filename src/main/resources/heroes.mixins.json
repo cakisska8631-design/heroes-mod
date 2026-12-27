@@ -1,0 +1,12 @@
+{
+ "required": true,
+ "package": "kr.heroes.mixin",
+ "compatibilityLevel": "JAVA_21",
+ "mixins": [
+  "LivingEntityMixin",
+  "MobMixin"
+ ],
+ "injectors": {
+  "defaultRequire": 1
+ }
+}

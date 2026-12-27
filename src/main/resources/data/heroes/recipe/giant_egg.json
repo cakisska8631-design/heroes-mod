@@ -1,0 +1,25 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  {
+   "item": "minecraft:egg"
+  },
+  {
+   "item": "minecraft:magma_block"
+  },
+  {
+   "item": "minecraft:magma_block"
+  },
+  {
+   "item": "minecraft:magma_block"
+  },
+  {
+   "item": "minecraft:magma_block"
+  }
+ ],
+ "result": {
+  "id": "heroes:giant_egg",
+  "count": 1
+ }
+}

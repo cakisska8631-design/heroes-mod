@@ -1,0 +1,27 @@
+{
+ "schemaVersion": 1,
+ "id": "heroes",
+ "version": "${version}",
+ "name": "히어로즈",
+ "description": "그라비톤, 몹의 왕, 괴수와 빌런",
+ "environment": "*",
+ "icon": "assets/heroes/icon.png",
+ "license": "All-Rights-Reserved",
+ "entrypoints": {
+  "main": [
+   "kr.heroes.HeroesMod"
+  ],
+  "client": [
+   "kr.heroes.client.HeroesClient"
+  ]
+ },
+ "mixins": [
+  "heroes.mixins.json"
+ ],
+ "depends": {
+  "fabricloader": ">=0.16.0",
+  "minecraft": "1.21.1",
+  "java": ">=21",
+  "fabric-api": "*"
+ }
+}

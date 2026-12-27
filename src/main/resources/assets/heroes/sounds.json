@@ -1,0 +1,42 @@
+{
+ "sword": {
+  "sounds": [
+   "heroes:sword"
+  ]
+ },
+ "grab": {
+  "sounds": [
+   "heroes:grab"
+  ]
+ },
+ "press": {
+  "sounds": [
+   "heroes:press"
+  ]
+ },
+ "board": {
+  "sounds": [
+   "heroes:board"
+  ]
+ },
+ "quake": {
+  "sounds": [
+   "heroes:quake"
+  ]
+ },
+ "summon": {
+  "sounds": [
+   "heroes:summon"
+  ]
+ },
+ "merge": {
+  "sounds": [
+   "heroes:merge"
+  ]
+ },
+ "roar": {
+  "sounds": [
+   "heroes:roar"
+  ]
+ }
+}

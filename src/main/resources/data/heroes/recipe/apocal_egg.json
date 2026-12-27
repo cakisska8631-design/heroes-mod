@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  {
+   "item": "minecraft:egg"
+  },
+  {
+   "item": "minecraft:nether_star"
+  },
+  {
+   "item": "minecraft:echo_shard"
+  }
+ ],
+ "result": {
+  "id": "heroes:apocal_egg",
+  "count": 1
+ }
+}

@@ -1,0 +1,23 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "pattern": [
+  "FEF",
+  "III"
+ ],
+ "key": {
+  "F": {
+   "item": "minecraft:feather"
+  },
+  "E": {
+   "item": "minecraft:ender_pearl"
+  },
+  "I": {
+   "item": "minecraft:iron_ingot"
+  }
+ },
+ "result": {
+  "id": "heroes:hover_board",
+  "count": 1
+ }
+}

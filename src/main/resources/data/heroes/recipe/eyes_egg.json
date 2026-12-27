@@ -1,0 +1,25 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  {
+   "item": "minecraft:egg"
+  },
+  {
+   "item": "minecraft:ender_eye"
+  },
+  {
+   "item": "minecraft:ender_eye"
+  },
+  {
+   "item": "minecraft:ender_eye"
+  },
+  {
+   "item": "minecraft:ender_eye"
+  }
+ ],
+ "result": {
+  "id": "heroes:eyes_egg",
+  "count": 1
+ }
+}
