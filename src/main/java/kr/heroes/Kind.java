@@ -11,7 +11,8 @@ public enum Kind {
     APOCAL("apocal", "EX+", 1024, 28, 1000, 1.8f, 2.6f, 2.0f),
     LORD("lord", "SS", 550, 20, 500, 0.7f, 2.0f, 1.3f),
     BREAKER("breaker", "X", 700, 24, 800, 0.7f, 2.0f, 1.3f),
-    EYELET("eyelet", "B", 30, 4, 0, 0.6f, 0.6f, 1.0f);
+    EYELET("eyelet", "B", 30, 4, 0, 0.6f, 0.6f, 1.0f),
+    CLONE("clone", "F", 20, 1, 0, 0.6f, 1.95f, 1.0f);
 
     public final String id, rank;
     public final double hp, atk;

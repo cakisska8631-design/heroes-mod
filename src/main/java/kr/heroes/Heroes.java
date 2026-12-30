@@ -48,7 +48,8 @@ public class Heroes {
             "S", "S+", "SS", "SS+", "X", "X+", "Z", "Z+", "EX", "EX+"};
 
     public static class Session {
-        public SwordEntity sword;
+        public final List<SwordEntity> swords = new ArrayList<>();
+        public boolean swordHold;
         public boolean board, gaveFlight;
         public LivingEntity held, pressed;
         public int pressTicks, pressCd, grabCd, swordCd, swapCd, ult;
@@ -73,7 +74,7 @@ public class Heroes {
 
     /** 스킬이 때려도 되는 대상인지 */
     public static boolean canHit(LivingEntity owner, LivingEntity e) {
-        if (!e.isAlive() || e == owner) return false;
+        if (!e.isAlive() || e == owner || e.getTags().contains(Extra.CLONE)) return false;
         if (owner instanceof ServerPlayer) return !e.getTags().contains(MINION);
         if (owner.getTags().contains(MINION)) return !(e instanceof ServerPlayer) && !e.getTags().contains(MINION);
         return e instanceof ServerPlayer || e.getTags().contains(MINION);
@@ -112,6 +113,7 @@ public class Heroes {
         if (p.isSpectator()) return;
         if (d.cls == 0) { if (down) msg(p, "choose"); return; }
         ServerLevel level = p.serverLevel();
+        if (d.cls >= 3) { Extra.key(p, d, key, down); return; }
         if (key == 4) {
             if (!down) return;
             if (d.gauge < 100) { msg(p, "gauge", (int) d.gauge); return; }
@@ -156,21 +158,19 @@ public class Heroes {
         ServerLevel level = p.serverLevel();
         switch (key) {
             case 0 -> {
-                if (!down) return;
-                if (s.sword != null && s.sword.isAlive()) {
-                    if (shift) { s.sword.discard(); s.sword = null; s.swordCd = 200; msg(p, "recall"); return; }
-                    LivingEntity t = look(p, 32);
-                    if (t != null) { s.sword.target = t; Fx.sound(level, p, "sword", 1f, 1f); msg(p, "attack", t.getDisplayName()); }
-                } else {
-                    if (!has(p, HeroesMod.SWORD)) { msg(p, "need_sword"); return; }
-                    if (s.swordCd > 0) { msg(p, "cooldown", s.swordCd / 20 + 1); return; }
-                    if (!pay(p, 20)) return;
-                    s.sword = new SwordEntity(HeroesMod.SWORD_ENTITY, level);
-                    s.sword.owner = p;
-                    s.sword.setPos(p.getX(), p.getY() + 1.5, p.getZ());
-                    level.addFreshEntity(s.sword);
-                    Fx.sound(level, p, "sword", 1f, 0.8f);
+                if (!down) { s.swordHold = false; return; }
+                if (shift && !s.swords.isEmpty()) { clearSwords(s); s.swordCd = 200; msg(p, "recall"); return; }
+                LivingEntity t = look(p, 32);
+                if (t != null && canHit(p, t) && !s.swords.isEmpty()) {
+                    s.swords.forEach(sw -> sw.target = t);
+                    Fx.sound(level, p, "sword", 1f, 1f);
+                    msg(p, "attack", t.getDisplayName());
+                    return;
                 }
+                if (!has(p, HeroesMod.SWORD)) { msg(p, "need_sword"); return; }
+                if (s.swordCd > 0) { msg(p, "cooldown", s.swordCd / 20 + 1); return; }
+                s.swordHold = true;
+                addSword(p, s);
             }
             case 1 -> {
                 if (!down) { s.held = null; return; }
@@ -204,6 +204,24 @@ public class Heroes {
         }
     }
 
+    private static void addSword(ServerPlayer p, Session s) {
+        if (s.swords.size() >= 99 || !pay(p, 1)) { s.swordHold = false; return; }
+        SwordEntity sw = new SwordEntity(HeroesMod.SWORD_ENTITY, p.serverLevel());
+        sw.owner = p;
+        sw.index = s.swords.size();
+        sw.setPos(p.getX(), p.getY() + 1.5, p.getZ());
+        s.swords.add(sw);
+        p.serverLevel().addFreshEntity(sw);
+        if (sw.index % 5 == 0) Fx.sound(p.serverLevel(), p, "sword", 0.7f, 0.8f);
+        msg(p, "swords", s.swords.size());
+    }
+
+    private static void clearSwords(Session s) {
+        s.swords.forEach(Entity::discard);
+        s.swords.clear();
+        s.swordHold = false;
+    }
+
     private static void stopBoard(ServerPlayer p, Session s) {
         if (!s.board) return;
         s.board = false;
@@ -222,11 +240,17 @@ public class Heroes {
         Session s = session(p);
         switch (action) {
             case "class" -> {
-                if (star < 1 || star > 2) return;
+                if (star < 1 || star > 5) return;
                 reset(p);
                 d.cls = star;
                 d.mana = maxMana(d);
-                if (star == 1) { give(p, HeroesMod.SWORD); give(p, HeroesMod.BOARD); } else give(p, HeroesMod.SCEPTER);
+                switch (star) {
+                    case 1 -> { give(p, HeroesMod.SWORD); give(p, HeroesMod.BOARD); }
+                    case 2 -> give(p, HeroesMod.SCEPTER);
+                    case 3 -> { give(p, HeroesMod.TIME_SWORD); give(p, HeroesMod.WATCH); }
+                    case 4 -> give(p, HeroesMod.GOD_SWORD);
+                    default -> give(p, HeroesMod.GLITCH);
+                }
                 Fx.sound(p.serverLevel(), p, "summon", 1f, 1f);
             }
             case "stat" -> {
@@ -309,8 +333,8 @@ public class Heroes {
     private static void reset(ServerPlayer p) {
         Session s = session(p);
         recallAll(s);
-        if (s.sword != null) s.sword.discard();
-        s.sword = null;
+        clearSwords(s);
+        Extra.reset(p);
         s.held = s.pressed = null;
         s.ult = 0;
         stopBoard(p, s);
@@ -352,6 +376,7 @@ public class Heroes {
             double wanted = 1 + d.absAtk + d.stats[0] * 0.5;
             if (d.cls == 2 && wanted > 2048) amount *= (float) (wanted / 2048);
         }
+        amount = Extra.onHit(victim, src, amount);
         if (victim instanceof Beast beast) amount = beast.defend(src, amount);
         ServerPlayer hero = attacker instanceof ServerPlayer p ? p
                 : attacker != null && attacker.getTags().contains(MINION) && ownerOf(level, attacker) != null ? ownerOf(level, attacker).getKey() : null;
@@ -391,7 +416,7 @@ public class Heroes {
         }
     }
 
-    private static void modifier(LivingEntity e, Holder<Attribute> attr, String id, double value, AttributeModifier.Operation op) {
+    static void modifier(LivingEntity e, Holder<Attribute> attr, String id, double value, AttributeModifier.Operation op) {
         AttributeInstance a = e.getAttribute(attr);
         if (a == null) return;
         AttributeModifier old = a.getModifier(HeroesMod.rl(id));
@@ -418,11 +443,12 @@ public class Heroes {
         if (s.pressCd > 0) s.pressCd--;
         if (s.swordCd > 0) s.swordCd--;
         if (s.swapCd > 0) s.swapCd--;
-        if (s.sword != null && !s.sword.isAlive()) s.sword = null;
+        s.swords.removeIf(sw -> !sw.isAlive());
+        if (d.cls == 1 && s.swordHold && p.tickCount % 2 == 0) addSword(p, s);
 
         double drain = 0;
         if (d.cls == 1) {
-            if (s.sword != null) drain += 3;
+            if (!s.swords.isEmpty()) drain += 3;
             if (s.held != null) {
                 if (!s.held.isAlive() || s.held.level() != level) s.held = null;
                 else {
@@ -494,11 +520,14 @@ public class Heroes {
             } else drain += 0.5 * s.out.size();
         }
 
+        drain += Extra.tick(p, d);
+
         double max = maxMana(d);
         if (!creative && drain > 0) d.mana = Math.max(0, d.mana - drain / 20);
         else d.mana = Math.min(max, d.mana + (5 + d.stats[3] * 0.2) / 20);
         if (!creative && drain > 0 && d.mana <= 0) {
-            if (s.sword != null) { s.sword.discard(); s.sword = null; }
+            clearSwords(s);
+            Extra.stopHolding(p);
             s.held = null;
             stopBoard(p, s);
             recallAll(s);
@@ -535,6 +564,7 @@ public class Heroes {
             list.add(c);
         });
         t.put("units", list);
+        Extra.sync(p, t);
         ServerPlayNetworking.send(p, new Net.Sync(t));
     }
 
@@ -563,8 +593,9 @@ public class Heroes {
             Session s = session(newP);
             s.board = false;
             recallAll(s);
-            s.sword = null;
+            clearSwords(s);
             s.held = s.pressed = null;
+            Extra.reset(newP);
         });
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((e, src, amount) -> {
             if (e instanceof ServerPlayer p) {

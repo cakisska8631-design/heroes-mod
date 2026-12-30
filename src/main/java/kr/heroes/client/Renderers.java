@@ -80,4 +80,23 @@ public class Renderers {
             pose.popPose();
         }
     }
+
+    /** 크로노스 주위를 떠다니는 시계 */
+    public static class Clocks extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
+        public Clocks(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent) { super(parent); }
+        @Override
+        public void render(PoseStack pose, MultiBufferSource buf, int light, AbstractClientPlayer p, float swing, float amount,
+                           float partial, float age, float yaw, float pitch) {
+            if (p != Minecraft.getInstance().player || HeroesClient.data.getInt("cls") != 3) return;
+            for (int i = 0; i < HeroesClient.data.getInt("clocks"); i++) {
+                pose.pushPose();
+                pose.mulPose(Axis.YP.rotationDegrees(age * 4 + i * 120));
+                pose.translate(1.1, 0.3, 0);
+                pose.mulPose(Axis.XP.rotationDegrees(180));
+                pose.scale(0.5f, 0.5f, 0.5f);
+                item(new ItemStack(HeroesMod.WATCH), pose, buf, light);
+                pose.popPose();
+            }
+        }
+    }
 }

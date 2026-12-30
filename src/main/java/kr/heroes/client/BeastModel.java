@@ -118,6 +118,7 @@ public class BeastModel extends HierarchicalModel<Beast> {
                 l.add(b(GLOW, SPIN, 0, -10, 0, 9, -1, -1, 3, 3, 3));
                 l.add(b(GLOW, STILL, 0, 4, -3, -2, -2, 0, 4, 4, 1));
             }
+            case CLONE -> humanoid(l);
             case EYELET -> {
                 l.add(b(BODY, STILL, 0, 18, 0, -5, -5, -5, 10, 10, 10));
                 l.add(b(GLOW, STILL, 0, 18, 0, -3, -3, -6, 6, 6, 1));

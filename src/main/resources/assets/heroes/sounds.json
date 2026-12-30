@@ -38,5 +38,20 @@
   "sounds": [
    "heroes:roar"
   ]
+ },
+ "time": {
+  "sounds": [
+   "heroes:time"
+  ]
+ },
+ "slash": {
+  "sounds": [
+   "heroes:slash"
+  ]
+ },
+ "glitch": {
+  "sounds": [
+   "heroes:glitch"
+  ]
  }
 }

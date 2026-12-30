@@ -51,6 +51,8 @@ public class HeroesClient implements ClientModInitializer {
             bar(g, 8, y + 22, data.getInt("gauge") / 100f, data.getInt("gauge") >= 100 ? 0xFFFFD030 : 0xFFA050E0);
             g.drawString(mc.font, Component.translatable("hud.heroes.gauge", data.getInt("gauge")), 8, y + 12, 0xFFFFFF);
             g.drawString(mc.font, Component.translatable("hud.heroes.info", data.getString("grade"), data.getInt("level")), 8, y - 22, 0xFFD030);
+            if (data.getInt("cls") == 3) g.drawString(mc.font, Component.translatable("hud.heroes.clocks", data.getInt("clocks")), 8, y - 34, 0xFFFFFF);
+            if (data.getInt("cls") == 4) g.drawString(mc.font, Component.translatable("hud.heroes.stack", data.getInt("stack")), 8, y - 34, 0xFFFFFF);
             if (data.getInt("cls") == 2) g.drawString(mc.font, Component.translatable("hud.heroes.army", data.getInt("out"), data.getInt("ult")), 8, y - 34, 0xFFFFFF);
         });
 
@@ -61,7 +63,10 @@ public class HeroesClient implements ClientModInitializer {
         EntityRendererRegistry.register(HeroesMod.SWORD_ENTITY, Renderers.Sword::new);
         EntityRendererRegistry.register(HeroesMod.ROCK_ENTITY, Renderers.Rock::new);
         LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, ctx) -> {
-            if (renderer instanceof PlayerRenderer pr) helper.register(new Renderers.Board(pr));
+            if (renderer instanceof PlayerRenderer pr) {
+                helper.register(new Renderers.Board(pr));
+                helper.register(new Renderers.Clocks(pr));
+            }
         });
         TooltipComponentCallback.EVENT.register(c -> c instanceof BigTitle b ? new BigTooltip(b) : null);
     }

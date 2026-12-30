@@ -87,11 +87,31 @@ public class RockEntity extends Entity {
         Fx.sound(level, owner, "quake", 2f, 0.8f);
     }
 
+    /** 천검강림: 하늘에서 떨어지는 거대한 검 */
+    public static void heaven(ServerLevel level, LivingEntity owner, Vec3 at, float damage) {
+        RockEntity r = new RockEntity(HeroesMod.ROCK_ENTITY, level);
+        r.owner = owner; r.damage = damage; r.radius = 15; r.motion = new Vec3(0, -1, 0);
+        List<int[]> offsets = new ArrayList<>();
+        List<Integer> states = new ArrayList<>();
+        for (int y = 0; y < 17; y++) {
+            int w = y == 0 ? 0 : y == 12 ? 3 : y > 12 ? 0 : 1;
+            Block block = y < 12 ? Blocks.IRON_BLOCK : Blocks.GOLD_BLOCK;
+            for (int x = -w; x <= w; x++) {
+                offsets.add(new int[]{x, y, 0});
+                states.add(Block.getId(block.defaultBlockState()));
+            }
+        }
+        r.setPos(at.x, at.y + 30, at.z);
+        r.setBlocks(offsets, states);
+        level.addFreshEntity(r);
+    }
+
     @Override
     public void tick() {
         super.tick();
         if (!(level() instanceof ServerLevel level)) return;
         if (owner == null || !owner.isAlive()) { discard(); return; }
+        if (owner != null && !(owner instanceof ServerPlayer) && Extra.stopped(level, position())) return;
         if (lift > 0) {
             lift--;
             setPos(getX(), getY() + 0.25, getZ());

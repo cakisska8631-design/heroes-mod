@@ -24,7 +24,7 @@ public class HeroesMod implements ModInitializer {
     public static final Map<String, SoundEvent> SOUNDS = new HashMap<>();
     public static final List<Item> GEAR = new ArrayList<>();
     public static final List<Item> EGGS = new ArrayList<>();
-    public static Item SWORD, BOARD, SCEPTER;
+    public static Item SWORD, BOARD, SCEPTER, TIME_SWORD, WATCH, GOD_SWORD, GLITCH;
     public static EntityType<SwordEntity> SWORD_ENTITY;
     public static EntityType<RockEntity> ROCK_ENTITY;
 
@@ -34,13 +34,18 @@ public class HeroesMod implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        for (String s : new String[]{"sword", "grab", "press", "board", "quake", "summon", "merge", "roar"}) {
+        for (String s : new String[]{"sword", "grab", "press", "board", "quake", "summon", "merge", "roar", "time", "slash", "glitch"}) {
             SOUNDS.put(s, Registry.register(BuiltInRegistries.SOUND_EVENT, rl(s), SoundEvent.createVariableRangeEvent(rl(s))));
         }
         SWORD = item("flying_sword", new HeroSword(new Item.Properties().attributes(SwordItem.createAttributes(Tiers.NETHERITE, 3, -2.4f))));
         BOARD = item("hover_board", new HeroItem(new Item.Properties().stacksTo(1)));
         SCEPTER = item("king_scepter", new HeroSword(new Item.Properties().attributes(SwordItem.createAttributes(Tiers.IRON, 2, -2.6f))));
+        TIME_SWORD = item("time_sword", new HeroSword(new Item.Properties().attributes(SwordItem.createAttributes(Tiers.NETHERITE, 3, -2.4f))));
+        WATCH = item("chrono_watch", new HeroItem(new Item.Properties().stacksTo(1)));
+        GOD_SWORD = item("god_sword", new HeroSword(new Item.Properties().attributes(SwordItem.createAttributes(Tiers.NETHERITE, 6, -2.2f))));
+        GLITCH = item("glitch_blade", new HeroSword(new Item.Properties().attributes(SwordItem.createAttributes(Tiers.NETHERITE, 4, -2.4f))));
         GEAR.add(SWORD); GEAR.add(BOARD); GEAR.add(SCEPTER);
+        GEAR.add(TIME_SWORD); GEAR.add(WATCH); GEAR.add(GOD_SWORD); GEAR.add(GLITCH);
 
         SWORD_ENTITY = Registry.register(BuiltInRegistries.ENTITY_TYPE, rl("sword"),
                 EntityType.Builder.<SwordEntity>of(SwordEntity::new, MobCategory.MISC).sized(0.5f, 0.5f)
@@ -58,7 +63,7 @@ public class HeroesMod implements ModInitializer {
                     .add(Attributes.MAX_HEALTH, k.hp).add(Attributes.ATTACK_DAMAGE, k.atk)
                     .add(Attributes.MOVEMENT_SPEED, 0.27).add(Attributes.FOLLOW_RANGE, 40)
                     .add(Attributes.KNOCKBACK_RESISTANCE, k.boss() ? 0.9 : 0.0));
-            if (k != Kind.EYELET) EGGS.add(item(k.id + "_egg", new SummonItem(k, new Item.Properties())));
+            if (k != Kind.EYELET && k != Kind.CLONE) EGGS.add(item(k.id + "_egg", new SummonItem(k, new Item.Properties())));
         }
         natural(Kind.BITER, 12, 2, 3);
         natural(Kind.ANGLER, 8, 1, 2);
@@ -69,6 +74,7 @@ public class HeroesMod implements ModInitializer {
         tab("mobs", EGGS.get(0), EGGS);
         Net.register();
         Heroes.register();
+        Extra.register();
     }
 
     private static void natural(Kind k, int weight, int min, int max) {
